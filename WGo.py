@@ -978,33 +978,33 @@ class WGoApp(QMainWindow, UpdaterMixin):
             {"id": "youtube", "title": "YouTube", "color": "#ff0033", "domain": "youtube.com",
              "url": "https://www.youtube.com",
              "probe_urls": ["https://www.youtube.com", "https://i.ytimg.com/vi/dQw4w9WgXcQ/maxresdefault.jpg", "https://youtu.be", "https://youtubei.googleapis.com"],
-             "logo_urls": ["https://www.google.com/s2/favicons?domain=youtube.com&sz=128"],
+             "logo_urls": ["https://favicon.yandex.net/favicon/v2/https://youtube.com?size=120&stub=1", "https://www.google.com/s2/favicons?domain=youtube.com&sz=128"],
              "domains": ["youtube.com", "youtu.be", "googlevideo.com", "ytimg.com", "ggpht.com", "youtubei.googleapis.com"]},
             {"id": "discord", "title": "Discord", "color": "#5865F2", "domain": "discord.com",
              "url": "https://discord.com",
              "probe_urls": ["https://discord.com", "https://gateway.discord.gg", "https://cdn.discordapp.com"],
-             "logo_urls": ["https://www.google.com/s2/favicons?domain=discord.com&sz=128"],
+             "logo_urls": ["https://favicon.yandex.net/favicon/v2/https://discord.com?size=120&stub=1", "https://www.google.com/s2/favicons?domain=discord.com&sz=128"],
              "domains": ["discord.com", "discordapp.com", "discord.gg", "discordapp.net", "discord.media", "discordcdn.com"]},
             {"id": "telegram", "title": "Telegram", "color": "#24A1DE", "domain": "telegram.org",
              "url": "https://telegram.org",
              "probe_urls": ["https://api.telegram.org"],
-             "logo_urls": ["https://telegram.org/img/t_logo.png", "https://www.google.com/s2/favicons?domain=telegram.org&sz=128"],
+             "logo_urls": ["https://favicon.yandex.net/favicon/v2/https://telegram.org?size=120&stub=1", "https://telegram.org/img/t_logo.png"],
              "domains": []},
             {"id": "twitch", "title": "Twitch", "color": "#9146FF", "domain": "twitch.tv",
              "url": "https://www.twitch.tv",
              "probe_urls": ["https://www.twitch.tv", "https://static-cdn.jtvnw.net"],
-             "logo_urls": ["https://img.icons8.com/color/144/twitch--v1.png", "https://www.google.com/s2/favicons?domain=twitch.tv&sz=128"],
+             "logo_urls": ["https://www.google.com/s2/favicons?domain=twitch.tv&sz=128", "https://favicon.yandex.net/favicon/v2/https://twitch.tv?size=120&stub=1"],
              "domains": ["twitch.tv", "ttvnw.net", "jtvnw.net"]},
             {"id": "soundcloud", "title": "SoundCloud", "color": "#ff5500", "domain": "soundcloud.com",
              "url": "https://soundcloud.com",
              "probe_urls": ["https://soundcloud.com", "https://a-v2.sndcdn.com"],
-             "logo_urls": ["https://www.google.com/s2/favicons?domain=soundcloud.com&sz=128"],
+             "logo_urls": ["https://favicon.yandex.net/favicon/v2/https://soundcloud.com?size=120&stub=1", "https://www.google.com/s2/favicons?domain=soundcloud.com&sz=128"],
              "round_logo": True,
              "domains": ["soundcloud.com", "sndcdn.com"]},
             {"id": "x", "title": "X (Twitter)", "color": "#e4e4e7", "domain": "x.com",
              "url": "https://x.com",
              "probe_urls": ["https://x.com", "https://abs.twimg.com"],
-             "logo_urls": ["https://www.google.com/s2/favicons?domain=x.com&sz=128"],
+             "logo_urls": ["https://www.google.com/s2/favicons?domain=x.com&sz=128", "https://favicon.yandex.net/favicon/v2/https://x.com?size=120&stub=1"],
              "round_logo": True,
              "domains": ["x.com", "twitter.com", "twimg.com", "t.co"]},
             {"id": "github", "title": "GitHub", "color": "#8b949e", "domain": "github.com",
@@ -4265,7 +4265,7 @@ class WGoApp(QMainWindow, UpdaterMixin):
         headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0.0.0"}
         for u in urls:
             try:
-                r = requests.get(u, headers=headers, timeout=8)
+                r = requests.get(u, headers=headers, timeout=3.5)
                 if r.status_code == 200 and len(r.content) > 200:
                     img = QImage()
                     if img.loadFromData(r.content) and not img.isNull() and img.width() >= 24:
@@ -4305,24 +4305,32 @@ class WGoApp(QMainWindow, UpdaterMixin):
         if not missing:
             return
 
-        def _worker():
-            for sdef in missing:
-                if not self._alive:
-                    return
-                urls = list(sdef.get("logo_urls", []))
-                dom = sdef.get("domain", "")
-                if dom:
-                    g_url = f"https://www.google.com/s2/favicons?domain={dom}&sz=128"
-                    d_url = f"https://icons.duckduckgo.com/ip3/{dom}.ico"
-                    y_url = f"https://favicon.yandex.net/favicon/v2/https://{dom}?size=120&stub=1"
-                    if g_url not in urls:
-                        urls.append(g_url)
-                    urls.append(d_url)
+        def _fetch_one(sdef):
+            if not self._alive:
+                return
+            urls = list(sdef.get("logo_urls", []))
+            dom = sdef.get("domain", "")
+            if dom:
+                y_url = f"https://favicon.yandex.net/favicon/v2/https://{dom}?size=120&stub=1"
+                g_url = f"https://www.google.com/s2/favicons?domain={dom}&sz=128"
+                d_url = f"https://icons.duckduckgo.com/ip3/{dom}.ico"
+                if sdef.get("is_custom") and y_url not in urls:
+                    urls.insert(0, y_url)
+                elif y_url not in urls:
                     urls.append(y_url)
-                saved = self._download_logo_file(f"{sdef['id']}.png", urls, round_clip=bool(sdef.get("round_logo", False)))
-                if saved:
-                    sid = sdef["id"]
-                    self.after(0, lambda s=sid, p=saved: self.service_tiles[s].set_logo_path(p) if s in self.service_tiles else None)
+                if g_url not in urls:
+                    urls.append(g_url)
+                if d_url not in urls:
+                    urls.append(d_url)
+            saved = self._download_logo_file(f"{sdef['id']}.png", urls, round_clip=bool(sdef.get("round_logo", False)))
+            if saved:
+                sid = sdef["id"]
+                self.after(0, lambda s=sid, p=saved: self.service_tiles[s].set_logo_path(p) if s in self.service_tiles else None)
+
+        def _worker():
+            import concurrent.futures
+            with concurrent.futures.ThreadPoolExecutor(max_workers=min(8, len(missing))) as ex:
+                list(ex.map(_fetch_one, missing))
 
         threading.Thread(target=_worker, daemon=True).start()
 
@@ -7242,8 +7250,8 @@ class WGoApp(QMainWindow, UpdaterMixin):
         return "12"
 
     def _get_methods_mtime_key(self):
-        m1 = os.path.getmtime(methods_file) if os.path.exists(methods_file) else 0
-        m2 = os.path.getmtime(custom_methods_file) if os.path.exists(custom_methods_file) else 0
+        m1 = (os.path.getmtime(methods_file), os.path.getsize(methods_file)) if os.path.exists(methods_file) else (0, 0)
+        m2 = (os.path.getmtime(custom_methods_file), os.path.getsize(custom_methods_file)) if os.path.exists(custom_methods_file) else (0, 0)
         return (m1, m2)
 
     def _get_method_dropdown_values(self):
