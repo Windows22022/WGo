@@ -1,0 +1,168 @@
+THIRD-PARTY SOFTWARE NOTICES AND INFORMATION
+WGo v1.7.0
+
+WGo incorporates or bundles components from the third-party open-source projects
+listed below. All rights remain with their respective copyright holders.
+
+================================================================================
+1. zapret (winws.exe) and zapret2 (winws2.exe)
+Copyright (c) bol-van
+License: MIT License
+Repository: https://github.com/bol-van/zapret
+Repository: https://github.com/bol-van/zapret2
+
+================================================================================
+2. tg-ws-proxy (MTProto / WebSocket proxy components)
+Copyright (c) Flowseal
+License: MIT License
+Repository: https://github.com/Flowseal/tg-ws-proxy
+
+================================================================================
+3. WinDivert (WinDivert.dll, WinDivert64.sys)
+Copyright (c) basil00
+License: GNU Lesser General Public License v3.0 (LGPL-3.0)
+         (dual-licensed under LGPL-3.0 / GPL-2.0)
+Repository: https://github.com/basil00/WinDivert
+
+WinDivert is free software: you can redistribute it and/or modify it under the
+terms of the GNU Lesser General Public License as published by the Free Software
+Foundation, either version 3 of the License, or (at your option) any later
+version. Full license text: https://www.gnu.org/licenses/lgpl-3.0.txt
+
+================================================================================
+4. Cygwin Runtime (cygwin1.dll)
+Copyright (c) Red Hat, Inc. and Cygwin contributors
+License: GNU Lesser General Public License v3.0 or later (LGPL-3.0+) with
+         Cygwin linking exception
+Homepage: https://cygwin.com/
+Licensing: https://cygwin.com/licensing.html
+
+================================================================================
+5. PyQt6, Qt 6, and PyQt6-sip
+- PyQt6: Copyright (c) Riverbank Computing Limited
+  License: GNU General Public License v3.0 (GPL-3.0-only)
+  Homepage: https://www.riverbankcomputing.com/software/pyqt/
+  Full license text: https://www.gnu.org/licenses/gpl-3.0.txt
+- Qt 6 (PyQt6-Qt6): Copyright (c) The Qt Company Ltd. and contributors
+  License: GNU Lesser General Public License v3.0 (LGPL-3.0)
+  Homepage: https://www.qt.io/
+  Full license text: https://www.gnu.org/licenses/lgpl-3.0.txt
+- PyQt6-sip: Copyright (c) Riverbank Computing Limited
+  License: BSD 2-Clause License
+  Repository: https://github.com/Python-SIP/sip
+
+================================================================================
+6. pystray
+Copyright (c) Moses Palmer
+License: GNU Lesser General Public License v3.0 (LGPL-3.0)
+Repository: https://github.com/moses-palmer/pystray
+Full license text: https://www.gnu.org/licenses/lgpl-3.0.txt
+
+================================================================================
+7. Python Runtime and PyInstaller Bootloader
+- Python: Copyright (c) Python Software Foundation
+  License: Python Software Foundation License v2 (PSF-2.0)
+  Homepage: https://www.python.org/
+  Full license text: https://docs.python.org/3/license.html
+- PyInstaller: Copyright (c) PyInstaller Development Team
+  License: GNU General Public License v2.0 or later with special exception
+           permitting distribution of bundled applications
+  Homepage: https://pyinstaller.org/
+
+================================================================================
+8. Bundled Python Packages
+
+MIT / MIT-CMU / MIT-0 Licensed:
+- Pillow (PIL) - Copyright (c) Secret Labs AB, Fredrik Lundh, Jeffrey A. Clark
+  and contributors (MIT-CMU) - https://python-pillow.org/
+- pythonping - Copyright (c) Alessandro Maggio (MIT)
+  https://github.com/alessandromaggio/pythonping
+- urllib3 - Copyright (c) Andrey Petrov and contributors (MIT)
+  https://github.com/urllib3/urllib3
+- charset-normalizer - Copyright (c) Ahmed TAHRI (MIT)
+  https://github.com/jawah/charset_normalizer
+- h2, hpack, hyperframe - Copyright (c) Cory Benfield and Python Hyper
+  contributors (MIT) - https://github.com/python-hyper/h2
+- h11 - Copyright (c) Nathaniel J. Smith (MIT)
+  https://github.com/python-hyper/h11
+- anyio - Copyright (c) Alex Gronholm (MIT)
+  https://github.com/agronholm/anyio
+- cffi - Copyright (c) Armin Rigo, Maciej Fijalkowski (MIT-0 / MIT)
+  https://cffi.readthedocs.io/
+
+BSD 3-Clause Licensed:
+- psutil - Copyright (c) Giampaolo Rodola (BSD-3-Clause)
+  https://github.com/giampaolo/psutil
+- httpx, httpcore - Copyright (c) Encode OSS Ltd. (BSD-3-Clause)
+  https://github.com/encode/httpx
+- idna - Copyright (c) Kim Davies (BSD-3-Clause)
+  https://github.com/kjd/idna
+
+Apache 2.0 / Dual Apache-2.0 or BSD-3-Clause Licensed:
+- requests - Copyright (c) Kenneth Reitz and contributors (Apache-2.0)
+  https://requests.readthedocs.io/
+- cryptography - Copyright (c) Individual contributors (Apache-2.0 / BSD-3-Clause)
+  https://cryptography.io/
+Full Apache 2.0 text: https://www.apache.org/licenses/LICENSE-2.0
+
+Mozilla Public License 2.0 (MPL-2.0):
+- certifi - Copyright (c) Kenneth Reitz and contributors (MPL-2.0)
+  https://github.com/certifi/python-certifi
+Full MPL-2.0 text: https://www.mozilla.org/en-US/MPL/2.0/
+
+================================================================================
+TRADEMARK NOTICE
+
+Service names and icons displayed in WGo (including YouTube, Discord, Telegram,
+GitHub, X, and others) are trademarks or registered trademarks of their
+respective owners and are used solely for service identification. WGo is not
+affiliated with, endorsed by, or sponsored by any of these companies.
+
+================================================================================
+MIT LICENSE TEXT
+(Applies to components 1, 2, and MIT-licensed packages listed above)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+================================================================================
+BSD 3-CLAUSE LICENSE TEXT
+(Applies to BSD-3-Clause packages listed above)
+
+Redistribution and use in source and binary forms, with or without modification,
+are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice, this
+   list of conditions and the following disclaimer.
+2. Redistributions in binary form must reproduce the above copyright notice,
+   this list of conditions and the following disclaimer in the documentation
+   and/or other materials provided with the distribution.
+3. Neither the name of the copyright holder nor the names of its contributors
+   may be used to endorse or promote products derived from this software without
+   specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
+ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR
+ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+(INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
+ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.

@@ -1,0 +1,141 @@
+name: Build and Release WGo
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version (e.g. 1.7.0)"
+        required: true
+        type: string
+      draft:
+        description: "Create as Draft release (recommended)"
+        required: false
+        default: true
+        type: boolean
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Resolve version
+        id: ver
+        shell: pwsh
+        run: |
+          if ("${{ github.event_name }}" -eq "workflow_dispatch") {
+            $v = "${{ inputs.version }}".Trim().TrimStart("v")
+            $draft = "${{ inputs.draft }}".ToLower()
+          } else {
+            $v = "${{ github.ref_name }}".TrimStart("v")
+            $draft = "true"
+          }
+          $vd = $v -replace "\.", "-"
+          "version=$v" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          "version_dash=$vd" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          "tag=v$v" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          "draft=$draft" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install dependencies
+        shell: pwsh
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Compile standalone WGo.exe (PyInstaller)
+        shell: pwsh
+        run: |
+          python -B -m PyInstaller --noconfirm --clean --onefile --noconsole --name WGo --icon bin/icon.ico --paths . WGo.py
+
+      - name: Assemble clean release folder
+        shell: pwsh
+        run: |
+          $pkg = "release_stage\WGo"
+          New-Item -ItemType Directory -Force -Path $pkg | Out-Null
+          Copy-Item "dist\WGo.exe" "$pkg\WGo.exe"
+          if (Test-Path "README.txt") { Copy-Item "README.txt" "$pkg\README.txt" }
+          Copy-Item "lists" "$pkg\lists" -Recurse -Force
+          Set-Content -Path "$pkg\lists\methods-custom.txt" -Value "" -NoNewline -Encoding UTF8
+
+          $srcBin = (Resolve-Path "bin").Path
+          $dstBin = Join-Path $pkg "bin"
+          Get-ChildItem -Path $srcBin -Recurse -File | ForEach-Object {
+            $rel = $_.FullName.Substring($srcBin.Length + 1)
+            if ($rel -match '(^|\\)(__pycache__|proxy|logo)(\\|$)') { return }
+            if ($_.Extension -in @('.py', '.pyc', '.pyo', '.bat')) { return }
+            $dest = Join-Path $dstBin $rel
+            New-Item -ItemType Directory -Force -Path (Split-Path -Parent $dest) | Out-Null
+            Copy-Item $_.FullName $dest -Force
+          }
+          New-Item -ItemType Directory -Force -Path "$dstBin\wgo\logo" | Out-Null
+
+          $leaks = Get-ChildItem -Path $pkg -Recurse -File | Where-Object { $_.Extension -in @('.py', '.pyc', '.bat') }
+          if ($leaks) { throw "Source leak detected in release package!" }
+
+      - name: Pack ZIP and 7Z archives
+        shell: pwsh
+        run: |
+          $vd = "${{ steps.ver.outputs.version_dash }}"
+          New-Item -ItemType Directory -Force -Path "release_out" | Out-Null
+          $outDir = (Resolve-Path "release_out").Path
+          Push-Location "release_stage"
+          Compress-Archive -Path "WGo" -DestinationPath "$outDir\WGo_v$vd.zip" -CompressionLevel Optimal -Force
+          & "7z" a -t7z -m0=lzma2 -mx=9 -ms=on "$outDir\WGo_v$vd.7z" "WGo"
+          if ($LASTEXITCODE -ne 0) { throw "7z failed" }
+          Pop-Location
+
+      - name: Build Inno Setup installer
+        shell: pwsh
+        run: |
+          $iscc = @("C:\Program Files (x86)\Inno Setup 6\ISCC.exe", "C:\Program Files\Inno Setup 7\ISCC.exe", "C:\Program Files (x86)\Inno Setup 7\ISCC.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
+          if (-not $iscc) {
+            choco install innosetup -y --no-progress
+            $iscc = @("C:\Program Files (x86)\Inno Setup 6\ISCC.exe", "C:\Program Files\Inno Setup 7\ISCC.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
+          }
+          if (-not $iscc) { throw "ISCC.exe not found" }
+          $srcDir = (Resolve-Path "release_stage\WGo").Path
+          $outDir = (Resolve-Path "release_out").Path
+          & $iscc "/DSourceDir=$srcDir" "/DOutDir=$outDir" "/DMyAppVersion=${{ steps.ver.outputs.version }}" "/DMyAppVersionDash=${{ steps.ver.outputs.version_dash }}" "installer\wgoiss.iss"
+          if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed" }
+
+      - name: Generate SHA256SUMS.txt
+        shell: pwsh
+        run: |
+          $vd = "${{ steps.ver.outputs.version_dash }}"
+          $files = @("WGo_Setup_v$vd.exe", "WGo_v$vd.zip", "WGo_v$vd.7z")
+          $lines = foreach ($f in $files) {
+            $h = (Get-FileHash -Path "release_out\$f" -Algorithm SHA256).Hash.ToLower()
+            "$h  $f"
+          }
+          [System.IO.File]::WriteAllLines((Resolve-Path "release_out").Path + "\SHA256SUMS.txt", $lines, (New-Object System.Text.UTF8Encoding($false)))
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: WGo-v${{ steps.ver.outputs.version }}
+          path: release_out/*
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.ver.outputs.tag }}
+          name: WGo v${{ steps.ver.outputs.version }}
+          draft: ${{ steps.ver.outputs.draft == 'true' }}
+          generate_release_notes: true
+          files: |
+            release_out/WGo_Setup_v${{ steps.ver.outputs.version_dash }}.exe
+            release_out/WGo_v${{ steps.ver.outputs.version_dash }}.zip
+            release_out/WGo_v${{ steps.ver.outputs.version_dash }}.7z
+            release_out/SHA256SUMS.txt
